@@ -32,9 +32,11 @@ async function api(path, body) {
   const options = body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
   };
-  const response = await fetch('/api/' + path, options);
+  const response = await fetch('./api/' + path, options);
   if (response.status === 204) return null;
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => {
+    throw new Error('Abre la dirección de la aplicación que sirve Spring Boot. Por defecto es http://localhost:3000.');
+  });
   if (!response.ok) throw new Error(data.mensaje || 'No pudimos completar la solicitud. Inténtalo de nuevo.');
   return data;
 }
@@ -66,7 +68,7 @@ function imageFor(product) {
 
 function photo(product) {
   const image = node('img', '', 'photo');
-  image.src = '/images/' + imageFor(product) + '.webp';
+  image.src = './images/' + imageFor(product) + '.webp';
   image.alt = 'Referencia ilustrativa de ' + product.categoria.toLowerCase();
   image.loading = 'lazy';
   image.width = 360;
@@ -300,6 +302,15 @@ document.querySelectorAll('[data-feedback]').forEach(element => element.addEvent
   }
 }));
 
-restore();
-loadInventory();
-generate(0);
+if (location.protocol === 'file:') {
+  const localApp = node('a', 'http://localhost:3000');
+  localApp.href = 'http://localhost:3000';
+  resultStatus.replaceChildren('Para usar el catálogo, ejecuta StylistApplication y abre ', localApp, '.');
+  get('catalog-status').textContent = resultStatus.textContent;
+  get('outfit').setAttribute('aria-busy', 'false');
+  form.querySelector('[type=submit]').disabled = true;
+} else {
+  restore();
+  loadInventory();
+  generate(0);
+}

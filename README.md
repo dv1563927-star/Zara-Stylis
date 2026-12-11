@@ -7,7 +7,7 @@ Prototipo académico de un asistente de outfits. Usa Java 17+, Spring Boot, HTML
 1. Abre la carpeta del repositorio como proyecto Maven y selecciona un JDK 17 o posterior.
 2. Deja que IntelliJ descargue las dependencias la primera vez.
 3. Ejecuta `stylist.StylistApplication` sin seleccionar un perfil activo.
-4. Abre [http://localhost:3000](http://localhost:3000).
+4. Abre la aplicación en [http://localhost:3000](http://localhost:3000). Usa esa dirección para acceder al catálogo y generar outfits, porque Spring Boot sirve la página y la API.
 
 El modo de demostración arranca H2 dentro de la aplicación, sin Docker ni un servidor de base de datos. Guarda el catálogo, las valoraciones y los embeddings en la carpeta local `.stylist/`, fuera de Git. En el primer arranque Spring crea las tablas e importa el CSV. Si ya tenías una configuración de ejecución con variables `DB_URL`, `DB_USER`, `DB_PASSWORD` o un perfil activo, retíralos de esa configuración para usar la demostración.
 
