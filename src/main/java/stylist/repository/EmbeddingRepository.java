@@ -23,8 +23,11 @@ public class EmbeddingRepository {
     public List<EmbeddingPrenda> listar(String modelo) {
         return db.query("SELECT id, descripcion, vector FROM embedding WHERE modelo = ?", (fila, numero) -> {
             try {
+                var valor = json.readTree(fila.getString("vector"));
+                // H2 guarda un parámetro JDBC de texto como una cadena dentro de la columna JSON.
+                if (valor.isTextual()) valor = json.readTree(valor.textValue());
                 return new EmbeddingPrenda(fila.getInt("id"), fila.getString("descripcion"),
-                    json.readValue(fila.getString("vector"), double[].class));
+                    json.treeToValue(valor, double[].class));
             } catch (JsonProcessingException e) {
                 throw new SQLException("Embedding almacenado inválido", e);
             }
