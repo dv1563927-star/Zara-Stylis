@@ -1,15 +1,15 @@
 # ZaraStylis
 
-Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Spring Boot, JDBC, PostgreSQL con pgvector y una interfaz HTML, CSS y JavaScript servida desde Spring Boot.
+Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Spring Boot, JDBC, PostgreSQL embebido o PostgreSQL externo con pgvector y una interfaz HTML, CSS y JavaScript servida desde Spring Boot.
 
 El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía y funciona como respaldo inicial. En cuanto existe al menos un producto en el catálogo administrado, las recomendaciones y la vista de catálogo utilizan exclusivamente ese catálogo normalizado para no mezclar existencias simuladas con productos reales. La interfaz comienza en una cesta de compra del propio prototipo: permite añadir hasta cuatro productos del catálogo y solicitar prendas complementarias sin reemplazar las que ya se eligieron. La cesta guarda solo los identificadores en sessionStorage durante la sesión de la pestaña y actualiza precios y existencias al recargar; todavía no está conectada a la cesta privada de Zara ni a una extensión del navegador. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
 
 ## Arranque desde IntelliJ IDEA
 
 1. Abre la carpeta que contiene `pom.xml` e importa el proyecto Maven. En **File → Project Structure → Project** selecciona un JDK 21 instalado. Maven mantiene compatibilidad con Java 17.
-2. Deja Docker Desktop en ejecución con Docker Compose v2. En IntelliJ pulsa **Recargar todos los proyectos Maven** si acabas de actualizar el repositorio.
-3. En **Run → Edit Configurations** selecciona **ZaraStyle**. Para probar el panel, define `ADMIN_PASSWORD` en el entorno local del proceso de IntelliJ. El usuario predeterminado es `admin`. Evita guardar secretos en el archivo compartido de configuración. Deja `GEMINI_API_KEY` sin definir para la validación local sin consumo.
-4. Selecciona **ZaraStyle** y pulsa ▶. También funciona al ejecutar la clase `stylist.StylistApplication` desde la raíz del proyecto. Spring Boot inicia PostgreSQL, espera a que esté listo, inicializa las tablas y carga el catálogo si está vacío. Al terminar abre el navegador. Si el sistema bloquea la apertura, usa http://localhost:3000. La primera ejecución puede tardar mientras Docker descarga la imagen.
+2. Si acabas de actualizar el proyecto, pulsa **Recargar todos los proyectos Maven** y espera a que se descarguen las dependencias, incluidos los binarios de PostgreSQL. Solo necesitas conexión para la descarga inicial. No hace falta instalar Docker ni PostgreSQL.
+3. Selecciona **ZaraStyle** y pulsa ▶. También puedes ejecutar la clase `stylist.StylistApplication`. Se inicia PostgreSQL local en un puerto libre, se crean las tablas y se carga el catálogo si está vacío. El navegador se abre al finalizar. Si no se abre, visita http://localhost:3000.
+4. Para el catálogo de demostración no hacen falta credenciales. Para administrar productos define `ADMIN_PASSWORD` en el entorno local de IntelliJ. El usuario predeterminado es `admin`. No guardes secretos en la configuración compartida. Gemini es opcional.
 5. Prueba el catálogo, añade una prenda y completa el look. Al recargar la pestaña se recuperan las prendas disponibles. El estudio usa la única moneda disponible si no hay una preferencia guardada. No realiza conversiones de divisas.
 6. Valida el panel en una base de pruebas. Crea un producto con varios colores, tallas e imagen, edítalo y comprueba los cambios en el catálogo. El primer producto normalizado sustituye la vista del catálogo de demostración.
 
@@ -28,25 +28,21 @@ El script admite las variables opcionales `BASE_URL` y `CHROMIUM` (ruta al ejecu
 ## Requisitos
 
 - JDK 17 o posterior.
-- Docker Desktop con Docker Compose.
+- Para el modo local, un usuario sin privilegios de administrador con permisos de escritura en el proyecto y ejecución en la carpeta temporal.
 - Maven (o el wrapper Maven del entorno de desarrollo).
 - Una clave de Gemini es opcional para activar embeddings y explicaciones generadas.
 
-## PostgreSQL y pgvector
+## Persistencia y base externa opcional
 
-El arranque local desde las clases compiladas requiere que el directorio de trabajo contenga `compose.yaml`. Mantén libres los puertos 3000 y 5433. Al cerrar la aplicación PostgreSQL sigue activo. Puedes pararlo en Docker Desktop y la siguiente ejecución lo iniciará de nuevo. Conserva el volumen y el nombre del proyecto de Compose para reutilizar los datos.
+La base local se guarda en `.stylist/postgres-14`. Al detener la aplicación normalmente, Spring cierra PostgreSQL y conserva los datos. Usa la misma carpeta del proyecto, evita ejecutar dos instancias con el mismo directorio y no borres `.stylist`. Esta carpeta está excluida de Git. Puedes cambiar la ubicación con `STYLIST_DATA_DIR` y desactivar el navegador con `STYLIST_OPEN_BROWSER=false`.
 
-Si ya tienes PostgreSQL con pgvector, define `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno para utilizarlo sin iniciar Compose. Puedes desactivar la apertura del navegador con `STYLIST_OPEN_BROWSER=false`. El JAR empaquetado requiere una base en ejecución y no abre el navegador automáticamente.
+El modo embebido está pensado para desarrollo en un equipo personal. PostgreSQL acepta conexiones locales de confianza. En equipos compartidos o en producción usa una base externa con autenticación. El modo local guarda vectores de 768 componentes en JSONB y calcula la distancia coseno en SQL. El modo externo utiliza pgvector con índices HNSW.
 
-Para iniciar la base manualmente, por ejemplo antes de usar el JAR, ejecuta desde la raíz del proyecto lo siguiente.
+### Si ya usabas Docker
 
-```bash
-docker compose up -d --wait
-```
+La base embebida es independiente del volumen anterior. Los datos de Docker se conservan pero no se importan automáticamente. Para seguir usando esa base, inicia el servicio anterior desde la misma carpeta con `docker compose up -d --wait` y configura `DB_URL=jdbc:postgresql://127.0.0.1:5433/stylist` en IntelliJ. Deja `DB_URL` sin definir para volver al modo local.
 
-El servicio crea la base `stylist`, el usuario `stylist` y expone PostgreSQL en `127.0.0.1:5433`. Los datos persisten en el volumen Docker `postgres-data`.
-
-La imagen `pgvector/pgvector:pg16` incluye la extensión pgvector. El archivo `src/main/resources/schema.sql` activa la extensión y crea las tablas del catálogo heredado, embeddings, cuentas, perfiles, productos, variaciones, tallas, medidas, imágenes y etiquetas.
+Para otro servidor PostgreSQL con pgvector, configura `DB_URL`, `DB_USER` y `DB_PASSWORD`. El usuario necesita permisos para crear el esquema y habilitar la extensión si todavía no está activa.
 
 ## Ejecutar Spring Boot
 
@@ -78,7 +74,7 @@ En el primer arranque Spring ejecuta `schema.sql`; después `CatalogoInitializer
 
 Abre [http://localhost:3000/admin.html](http://localhost:3000/admin.html). El panel utiliza HTTP Basic con rol `ADMIN`; configura las credenciales antes de iniciar Spring Boot:
 
-**PowerShell**
+| `DB_URL` | `embedded` |
 ```powershell
 $env:ADMIN_USERNAME="admin"
 $env:ADMIN_PASSWORD="una-clave-larga-y-unica"
