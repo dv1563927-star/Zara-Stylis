@@ -18,6 +18,13 @@ public class CatalogoRepository {
         return db.queryForObject("SELECT COUNT(*) FROM inventario", Integer.class) == 0;
     }
 
+    public boolean esDemo() {
+        return Boolean.TRUE.equals(db.queryForObject("""
+            SELECT COUNT(*) = 2 FROM inventario
+            WHERE sku IN ('PRD-0011-ARN-M', 'PRD-0033-OLV-36')
+            """, Boolean.class));
+    }
+
     public void importar(List<Prenda> prendas) {
         var filas = prendas.stream().map(p -> new Object[] {
             p.id(), p.sku(), p.nombre(), p.seccion(), p.categoria(), p.color(), p.talla(), p.sistema(),
@@ -28,7 +35,7 @@ public class CatalogoRepository {
             INSERT INTO inventario (id,sku,nombre,seccion,categoria,color,talla,sistema,material,
                 pecho,cintura,cadera,largo,entrepierna,ancho,fondo,precio,moneda,stock)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            ON CONFLICT (id) DO NOTHING
+            ON CONFLICT DO NOTHING
             """, filas);
     }
 
@@ -39,11 +46,11 @@ public class CatalogoRepository {
             r.getString("material"), r.getObject("pecho", Integer.class), r.getObject("cintura", Integer.class),
             r.getObject("cadera", Integer.class), r.getObject("largo", Integer.class),
             r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
-            r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock"), null, null, null
+            r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"), r.getInt("stock"), null, null, null, null, null
         ));
 
         var normalizadas = db.query("""
-            SELECT (-v.id)::INTEGER AS id, v.sku, p.name AS nombre, p.section AS seccion,
+            SELECT p.id AS producto_id, ROUND(m.shoulder_cm)::INTEGER AS hombros, (-v.id)::INTEGER AS id, v.sku, p.name AS nombre, p.section AS seccion,
                    p.category AS categoria, c.color_name AS color, v.size_label AS talla,
                    v.size_system AS sistema, COALESCE(p.material, '') AS material,
                    ROUND(m.bust_cm)::INTEGER AS pecho, ROUND(m.waist_cm)::INTEGER AS cintura,
@@ -58,8 +65,8 @@ public class CatalogoRepository {
             LEFT JOIN LATERAL (
                 SELECT '/media/' || pi.id AS url
                 FROM product_images pi
-                WHERE pi.product_id = p.id
-                ORDER BY pi.is_primary DESC, pi.display_order, pi.id
+                WHERE pi.product_id = p.id AND (pi.colorway_id IS NULL OR pi.colorway_id = c.id)
+                ORDER BY pi.colorway_id NULLS LAST, pi.is_primary DESC, pi.display_order, pi.id
                 LIMIT 1
             ) image ON TRUE
             LEFT JOIN LATERAL (
@@ -80,7 +87,8 @@ public class CatalogoRepository {
                 r.getObject("cadera", Integer.class), r.getObject("largo", Integer.class),
                 r.getObject("entrepierna", Integer.class), r.getObject("ancho", Integer.class),
                 r.getObject("fondo", Integer.class), r.getBigDecimal("precio"), r.getString("moneda"),
-                r.getInt("stock"), r.getString("tipo_prenda"), r.getString("imagen_url"), r.getString("atributos")
+                r.getInt("stock"), r.getString("tipo_prenda"), r.getString("imagen_url"), r.getString("atributos"),
+                r.getLong("producto_id"), r.getObject("hombros", Integer.class)
             ));
         // El inventario CSV solo sirve como respaldo mientras no existan productos administrados.
         // Si el catálogo administrado existe pero todos sus productos están inactivos, devuelve vacío:

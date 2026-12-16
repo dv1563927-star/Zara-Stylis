@@ -27,10 +27,14 @@ public class CatalogoInitializer implements ApplicationRunner {
     @Override
     @Transactional(rollbackFor = IOException.class)
     public void run(ApplicationArguments args) throws IOException {
-        if (!catalogo.estaVacio()) return;
+        if (catalogo.estaVacio()) importar("catalogo.csv");
+        if (catalogo.esDemo()) importar("variantes-demo.csv");
+    }
+
+    private void importar(String recurso) throws IOException {
 
         var prendas = new ArrayList<Prenda>();
-        var csv = new ClassPathResource("catalogo.csv");
+        var csv = new ClassPathResource(recurso);
         try (var reader = new InputStreamReader(csv.getInputStream(), StandardCharsets.UTF_8);
              var rows = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(reader)) {
             for (CSVRecord row : rows) {
@@ -40,7 +44,7 @@ public class CatalogoInitializer implements ApplicationRunner {
                     row.get("material"), entero(row, "pecho_cm"), entero(row, "cintura_cm"),
                     entero(row, "cadera_cm"), entero(row, "largo_cm"), entero(row, "entrepierna_cm"),
                     entero(row, "ancho_cm"), entero(row, "fondo_cm"), new BigDecimal(row.get("precio")),
-                    row.get("moneda"), entero(row, "existencias"), null, null, null
+                    row.get("moneda"), entero(row, "existencias"), null, null, null, null, null
                 ));
             }
         }

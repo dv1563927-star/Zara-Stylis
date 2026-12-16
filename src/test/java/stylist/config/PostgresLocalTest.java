@@ -28,7 +28,7 @@ class PostgresLocalTest {
                 local.localSchema(pool).afterPropertiesSet();
                 var db = new JdbcTemplate(pool);
                 new CatalogoInitializer(new CatalogoRepository(db)).run(null);
-                assertEquals(120, db.queryForObject("SELECT count(*) FROM inventario", Integer.class));
+                assertEquals(135, db.queryForObject("SELECT count(*) FROM inventario", Integer.class));
                 var repo = new EmbeddingRepository(db, new ObjectMapper());
                 if (arranque == 0) {
                     repo.guardar("test", List.of(new EmbeddingPrenda(1, "A", a), new EmbeddingPrenda(2, "B", b)));

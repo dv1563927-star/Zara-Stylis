@@ -126,17 +126,25 @@ public class OutfitServiceImpl implements OutfitService {
     public OutfitDtoResponse generar(PerfilDtoRequest perfil) {
         var prendas = catalogo.listar();
         var filtros = filtros(perfil, prendas);
-        var elegibles = elegibles(perfil, filtros, prendas);
+        var elegibles = elegibles(perfil, filtros, prendas).stream().filter(Prenda::aptaGuia).toList();
         var cercania = buscar(perfil, filtros, elegibles);
         var piezas = ordenar(perfil, filtros, elegibles, cercania);
         var conjuntos = new ArrayList<Conjunto>();
         var superiores = grupo(piezas, "Superior");
         var inferiores = grupo(piezas, "Inferior");
-        for (Pieza superior : superiores)
-            for (Pieza inferior : inferiores)
-                agregar(conjuntos, List.of(superior, inferior), piezas, filtros.limite());
-        for (Pieza vestido : grupo(piezas, "Vestido"))
-            agregar(conjuntos, List.of(vestido), piezas, filtros.limite());
+        var accesorios = grupo(piezas, "Accesorio");
+        for (Pieza superior : superiores) {
+            for (Pieza inferior : inferiores) {
+                Conjunto mejor = null;
+                for (Pieza accesorio : accesorios) {
+                    var trio = List.of(superior, inferior, accesorio);
+                    if (total(trio).compareTo(filtros.limite()) > 0) continue;
+                    double puntos = puntuar(trio);
+                    if (mejor == null || puntos > mejor.puntuacion()) mejor = new Conjunto(trio, puntos);
+                }
+                if (mejor != null) conjuntos.add(mejor);
+            }
+        }
         conjuntos.sort(Comparator.comparingDouble(Conjunto::puntuacion).reversed());
         if (conjuntos.isEmpty()) {
             return new OutfitDtoResponse(List.of(), BigDecimal.ZERO,
@@ -354,6 +362,9 @@ public class OutfitServiceImpl implements OutfitService {
         boolean tieneVestido = base.stream().anyMatch(pieza -> pieza.tipo().equals("Vestido"));
         boolean tieneSuperior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Superior"));
         boolean tieneInferior = base.stream().anyMatch(pieza -> pieza.tipo().equals("Inferior"));
+        if (tieneVestido && (tieneSuperior || tieneInferior)) {
+            throw new IllegalArgumentException("Para completar un vestido, retira las partes superiores e inferiores.");
+        }
         int piezasPrincipalesFaltantes = tieneVestido ? 0
             : (tieneSuperior ? 0 : 1) + (tieneInferior ? 0 : 1);
         if (base.size() + piezasPrincipalesFaltantes > 4) {
@@ -423,7 +434,7 @@ public class OutfitServiceImpl implements OutfitService {
         if (conservadas.size() != cambio.ids().size() - 1)
             throw new IllegalArgumentException("Alguna otra pieza cambió de disponibilidad o ya no cumple tus filtros.");
         List<Integer> omitidos = cambio.omitidos() == null ? List.of() : cambio.omitidos();
-        var opciones = elegibles.stream().filter(p -> p.tipo().equals(actual.tipo())
+        var opciones = elegibles.stream().filter(Prenda::aptaGuia).filter(p -> p.tipo().equals(actual.tipo())
             && !cambio.ids().contains(p.id()) && !omitidos.contains(p.id())).toList();
         var cercania = buscar(cambio.perfil(), filtros, opciones);
         var base = ordenar(cambio.perfil(), filtros, conservadas, Map.of());

@@ -4,6 +4,16 @@ Asistente académico de recomendaciones de moda. El proyecto utiliza Java 17, Sp
 
 El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla heredada `inventario` está vacía y funciona como respaldo inicial. En cuanto existe al menos un producto en el catálogo administrado, las recomendaciones y la vista de catálogo utilizan exclusivamente ese catálogo normalizado para no mezclar existencias simuladas con productos reales. La interfaz comienza en una cesta de compra del propio prototipo: permite añadir hasta cuatro productos del catálogo y solicitar prendas complementarias sin reemplazar las que ya se eligieron. La cesta guarda solo los identificadores en sessionStorage durante la sesión de la pestaña y actualiza precios y existencias al recargar; todavía no está conectada a la cesta privada de Zara ni a una extensión del navegador. El catálogo normalizado cuenta con API CRUD protegida y un panel administrativo integrado. Las fotografías subidas desde el panel se almacenan en el sistema de archivos local, fuera de Git. El prototipo no está conectado al inventario real de Zara ni gestiona pagos.
 
+## Asistente de estilo
+
+En **Asistente**, elige sección, moneda y presupuesto. Escribe «Quiero una camisa blanca y un pantalón negro para una cena». Después prueba «No me gusta la camisa blanca», «Conserva la camisa y cambia el pantalón», «Otro look más barato» o «Anterior». El asistente interpreta palabras clave en español localmente. No envía el chat a Gemini.
+
+Cada propuesta del asistente y del estudio lleva una camisa o blusa, un pantalón o vaquero y un accesorio. El catálogo y la cesta manual permiten otras prendas. En el estudio, **Continuar con el asistente** incorpora las piezas compatibles a la conversación.
+
+Los botones numerados recuperan propuestas. El historial permanece en la pestaña al consultar la cesta, cambiar de sección o recargar. Al pulsar **Este es el que voy a comprar**, se consulta el catálogo de nuevo. Si la cesta ya contiene artículos, se solicita confirmación para sustituirlos. Esto finaliza el chat y deja el conjunto en la cesta local, sin pagos ni reservas.
+
+Las fichas muestran colores, tallas, medidas registradas y disponibilidad por variante. Las fotos ilustrativas pueden diferir del color seleccionado. La demostración incluye 15 variantes adicionales de dos modelos en `variantes-demo.csv`. El catálogo administrado se agrupa por identificador de producto y usa sus propias existencias.
+
 ## Arranque desde IntelliJ IDEA
 
 1. Abre la carpeta que contiene `pom.xml` e importa el proyecto Maven. En **File → Project Structure → Project** selecciona un JDK 21 instalado. Maven mantiene compatibilidad con Java 17.
@@ -21,6 +31,7 @@ Ejecuta `./mvnw test` en Linux o macOS, o `.\mvnw.cmd test` en PowerShell. Para 
 python -m pip install playwright
 python -m playwright install chromium
 python tests/interfaz.py
+python tests/asistente.py
 ```
 
 El script admite las variables opcionales `BASE_URL` y `CHROMIUM` (ruta al ejecutable). Comprueba los presupuestos, la generación de conjuntos, la cesta, la recarga y el ancho de cuatro pantallas entre 320 y 1280 píxeles.
@@ -102,7 +113,7 @@ Rutas principales:
 - `GET /media/{id}`: servir una fotografía guardada localmente.
 - `DELETE /api/admin/imagenes/{id}`: eliminar una fotografía.
 
-El panel permite registrar múltiples colores y, dentro de cada color, múltiples tallas con SKU, precio, moneda, stock y medidas; también permite editar esas combinaciones. La clasificación para outfits distingue parte superior (camisas, blusas y camisetas), parte inferior (pantalones, jeans, faldas y shorts), accesorios (chaquetas, abrigos, bolsos y complementos) y vestidos como prenda única. Los outfits combinan parte superior e inferior e incluyen un accesorio cuando hay uno compatible dentro del presupuesto; pueden incorporar un segundo complemento si mejora la combinación. La búsqueda filtra por moneda COP o EUR para no comparar importes de monedas distintas. Las imágenes se guardan bajo `.stylist/uploads` (o `STYLIST_UPLOAD_DIR`), esa carpeta está excluida de Git y la fotografía principal se muestra en el catálogo y en las recomendaciones. Haz copias de seguridad de esa carpeta junto con la base de datos. En producción, sirve el panel exclusivamente mediante HTTPS.
+El panel permite registrar múltiples colores y, dentro de cada color, múltiples tallas con SKU, precio, moneda, stock y medidas; también permite editar esas combinaciones. Los vestidos se pueden seleccionar en la cesta manual, pero no se combinan con camisas ni pantalones. La búsqueda filtra por moneda COP o EUR para no comparar importes de monedas distintas. Las imágenes se guardan bajo `.stylist/uploads` (o `STYLIST_UPLOAD_DIR`), esa carpeta está excluida de Git y la fotografía principal se muestra en el catálogo y en las recomendaciones. Haz copias de seguridad de esa carpeta junto con la base de datos. En producción, sirve el panel exclusivamente mediante HTTPS.
 
 ## Configurar Gemini
 

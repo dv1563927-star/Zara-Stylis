@@ -1,0 +1,16 @@
+id_producto,sku,nombre_producto,seccion,categoria,color,talla,sistema_talla,material,pecho_cm,cintura_cm,cadera_cm,largo_cm,entrepierna_cm,ancho_cm,fondo_cm,precio,moneda,existencias
+121,PRD-0011-BLA-S,Camisa amplia de popelina,Mujer,Camisas y blusas,Blanco,S,Alfabética,100% algodón,90,,,69,,45,,29.95,EUR,7
+122,PRD-0011-BLA-M,Camisa amplia de popelina,Mujer,Camisas y blusas,Blanco,M,Alfabética,100% algodón,94,,,71,,47,,29.95,EUR,8
+123,PRD-0011-BLA-L,Camisa amplia de popelina,Mujer,Camisas y blusas,Blanco,L,Alfabética,100% algodón,98,,,73,,49,,29.95,EUR,9
+124,PRD-0011-ROJ-S,Camisa amplia de popelina,Mujer,Camisas y blusas,Rojo,S,Alfabética,100% algodón,90,,,69,,45,,29.95,EUR,7
+125,PRD-0011-ROJ-M,Camisa amplia de popelina,Mujer,Camisas y blusas,Rojo,M,Alfabética,100% algodón,94,,,71,,47,,29.95,EUR,8
+126,PRD-0011-ROJ-L,Camisa amplia de popelina,Mujer,Camisas y blusas,Rojo,L,Alfabética,100% algodón,98,,,73,,49,,29.95,EUR,0
+127,PRD-0011-AZU-S,Camisa amplia de popelina,Mujer,Camisas y blusas,Azul,S,Alfabética,100% algodón,90,,,69,,45,,29.95,EUR,7
+128,PRD-0011-AZU-M,Camisa amplia de popelina,Mujer,Camisas y blusas,Azul,M,Alfabética,100% algodón,94,,,71,,47,,29.95,EUR,8
+129,PRD-0011-AZU-L,Camisa amplia de popelina,Mujer,Camisas y blusas,Azul,L,Alfabética,100% algodón,98,,,73,,49,,29.95,EUR,9
+130,PRD-0033-NEG-36,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Negro,36,EU,"75% poliéster, 19% viscosa, 6% elastano",,72,98,107,77,36,,45.95,EUR,7
+131,PRD-0033-NEG-38,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Negro,38,EU,"75% poliéster, 19% viscosa, 6% elastano",,76,102,108,78,38,,45.95,EUR,8
+132,PRD-0033-NEG-40,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Negro,40,EU,"75% poliéster, 19% viscosa, 6% elastano",,80,106,109,79,40,,45.95,EUR,9
+133,PRD-0033-AZU-36,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Azul,36,EU,"75% poliéster, 19% viscosa, 6% elastano",,72,98,107,77,36,,45.95,EUR,7
+134,PRD-0033-AZU-38,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Azul,38,EU,"75% poliéster, 19% viscosa, 6% elastano",,76,102,108,78,38,,45.95,EUR,8
+135,PRD-0033-AZU-40,Pantalón ancho de pinzas,Mujer,Pantalones y vaqueros,Azul,40,EU,"75% poliéster, 19% viscosa, 6% elastano",,80,106,109,79,40,,45.95,EUR,9

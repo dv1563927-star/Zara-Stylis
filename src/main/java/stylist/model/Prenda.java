@@ -7,7 +7,7 @@ import java.util.Locale;
 public record Prenda(int id, String sku, String nombre, String seccion, String categoria, String color,
               String talla, String sistema, String material, Integer pecho, Integer cintura,
               Integer cadera, Integer largo, Integer entrepierna, Integer ancho, Integer fondo,
-              BigDecimal precio, String moneda, int stock, String tipoPrenda, String imagenUrl, String atributos) {
+              BigDecimal precio, String moneda, int stock, String tipoPrenda, String imagenUrl, String atributos, Long productoId, Integer hombros) {
     public String tipo() {
         if (tipoPrenda != null && !tipoPrenda.isBlank()) {
             return switch (tipoPrenda.toLowerCase(Locale.ROOT)) {
@@ -35,6 +35,19 @@ public record Prenda(int id, String sku, String nombre, String seccion, String c
             categoriaNormalizada.contains("joya") || categoriaNormalizada.contains("collar") ||
             categoriaNormalizada.contains("arete") || categoriaNormalizada.contains("reloj")) return "Accesorio";
         return "Superior";
+    }
+
+    public boolean aptaGuia() {
+        String texto = Normalizer.normalize((nombre + " " + categoria).toLowerCase(Locale.ROOT),
+                Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        if (texto.contains("vestido") || texto.contains("mono entero")) return false;
+        return switch (tipo()) {
+            case "Superior" -> texto.contains("camisa") || texto.contains("blusa");
+            case "Inferior" -> (texto.contains("pantalon") || texto.contains("vaquero") || texto.contains("jean"))
+                    && !texto.contains("legging") && !texto.contains("falda") && !texto.contains("short");
+            case "Accesorio" -> !texto.contains("chaqueta") && !texto.contains("abrigo");
+            default -> false;
+        };
     }
 
     public String descripcion() {

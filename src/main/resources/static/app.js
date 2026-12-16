@@ -138,7 +138,8 @@ function detail(product, piece) {
   dialog.replaceChildren(header, photo(product), attributes,
     node('p', product.imagenUrl ? 'Fotografía del catálogo.' : 'Imagen ilustrativa de la categoría.', 'hint'));
   if (piece) dialog.append(node('p', piece.ajuste + ' Confianza: ' + piece.confianza.toLowerCase() + '.', 'hint'));
-  dialog.showModal();
+  dialog.append(variantList(product));
+  if (!dialog.open) dialog.showModal();
 }
 
 function productCard(product, piece) {
@@ -406,6 +407,7 @@ async function loadInventory() {
       displayBasket();
     }
     restoreBasket();
+    window.dispatchEvent(new Event('guide-ready'));
     fillSelect('category', inventory.map(p => p.categoria));
     fillSelect('catalog-size', inventory.map(p => p.talla));
     fillSelect('color', inventory.map(p => p.color));
@@ -576,6 +578,7 @@ async function loginOrRegister(register) {
     get('account-password').value = '';
     get('account-status').textContent = 'Sesión iniciada correctamente.';
     await loadAccountProfile();
+    window.dispatchEvent(new Event('guide-login'));
     get('account-dialog').close();
   } catch (error) {
     get('account-status').textContent = error.message;
@@ -587,6 +590,7 @@ async function logout() {
     await request('auth/logout', 'POST', {});
   } finally {
     account = null;
+    window.dispatchEvent(new Event('guide-ready'));
     updateAccountUI();
     get('account-status').textContent = 'Sesión cerrada.';
     get('account-profile-status').textContent = '';
@@ -600,6 +604,7 @@ async function loadAccount() {
     if (account && account.rol !== 'ROLE_ADMIN') await loadAccountProfile();
   } catch {
     account = null;
+    window.dispatchEvent(new Event('guide-ready'));
     updateAccountUI();
   }
 }
@@ -607,6 +612,7 @@ async function loadAccount() {
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
   document.querySelectorAll('nav [data-tab]').forEach(other => other.removeAttribute('aria-current'));
   if (tab.closest('nav')) tab.setAttribute('aria-current', 'page');
+  get('guide').hidden = tab.dataset.tab !== 'guide';
   get('basket').hidden = tab.dataset.tab !== 'basket';
   get('studio').hidden = tab.dataset.tab !== 'studio';
   get('catalog').hidden = tab.dataset.tab !== 'catalog';

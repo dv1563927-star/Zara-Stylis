@@ -7,16 +7,52 @@
   <title>Zara AI Stylist · Estudio de estilo</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
+  <script src="./guide.js" defer></script>
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="./index.html" aria-label="ZaraStyle, inicio"><span class="brand-mark" aria-hidden="true">✦</span> ZaraStyle<span class="brand-ai">AI</span></a>
-    <nav aria-label="Navegación principal"><button type="button" data-tab="basket" aria-current="page">Mi cesta</button><button type="button" data-tab="studio">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
+    <nav aria-label="Navegación principal"><button type="button" data-tab="basket" aria-current="page">Mi cesta</button><button type="button" data-tab="guide">Asistente</button><button type="button" data-tab="studio">Estudio de estilo</button><button type="button" data-tab="catalog">Catálogo</button><a href="./admin.html">Administración</a><button type="button" id="account-open">Iniciar sesión</button><span id="account-label">Invitado</span></nav>
     <span class="demo"><span></span> Catálogo del proyecto</span>
   </div>
 </header>
 <main>
+  <section id="guide" hidden>
+    <div class="intro">
+      <div class="eyebrow"><span></span> ASISTENTE DE ESTILO</div>
+      <h1>Un look, <em>a tu manera.</em></h1>
+      <p>Combina una camisa, un pantalón y un accesorio. Cambia una pieza sin perder las demás.</p>
+    </div>
+    <div class="guide-grid">
+      <section class="panel guide-chat">
+        <div class="panel-heading"><h2>Tu guía</h2><span class="decor" aria-hidden="true">✦</span></div>
+        <div id="conversation" role="log" aria-label="Conversación"></div>
+        <form id="guide-form">
+          <div class="fields">
+            <label>Sección<select id="guide-section"><option>Mujer</option><option>Hombre</option><option>Unisex</option></select></label>
+            <label>Moneda<select id="guide-currency"><option>EUR</option><option>COP</option></select></label>
+          </div>
+          <label>Presupuesto máximo<input id="guide-budget" type="number" min="1" step="0.01" required></label>
+          <label>Tu mensaje<input id="guide-text" maxlength="350" placeholder="Quiero una camisa blanca"></label>
+          <button class="primary" id="guide-send">Proponer look</button>
+        </form>
+        <p class="hint">Guía local por palabras clave. El chat se guarda en esta pestaña.</p>
+      </section>
+      <section class="panel guide-look">
+        <div class="panel-heading"><h2>Tu propuesta</h2><button type="button" class="secondary" id="guide-next">Otra propuesta</button></div>
+        <div id="guide-history" aria-label="Propuestas anteriores"></div>
+        <div id="guide-pieces" class="cards"></div>
+        <div id="guide-summary" hidden>
+          <div class="basket-summary">Total del conjunto<strong id="guide-total"></strong></div>
+          <p class="hint">Las imágenes sin fotografía propia son ilustrativas. Puedes revisar la cesta y volver al chat.</p>
+          <button type="button" class="secondary" data-tab="basket">Ver mi cesta</button>
+          <button type="button" id="guide-buy" class="primary">Este es el que voy a comprar</button>
+          <p class="hint">Al confirmar, este look sustituye la cesta y termina la conversación. No se realiza ningún pago.</p>
+        </div>
+      </section>
+    </div>
+  </section>
   <section id="basket">
     <div class="intro">
       <div class="eyebrow"><span></span> ZARA STYLE · TU SELECCIÓN</div>
@@ -121,6 +157,7 @@
         <p id="selection-status" class="message" role="status" aria-live="polite">Preparando una selección del catálogo…</p>
         <div id="outfit" class="cards" aria-busy="true"></div>
         <div id="result-info" hidden>
+          <button type="button" class="secondary" id="guide-import">Continuar con el asistente</button>
           <div class="result-note"><span class="decor" aria-hidden="true">✦</span><div><p id="explanation"></p><small id="method"></small></div></div>
           <div class="result-bottom">
             <div><small>TOTAL DEL CONJUNTO</small><strong id="total"></strong></div>

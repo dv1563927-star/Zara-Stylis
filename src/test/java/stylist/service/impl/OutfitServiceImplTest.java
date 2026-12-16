@@ -98,12 +98,28 @@ class OutfitServiceImplTest {
         Prenda oversize = prenda(1, "Camisa amplia", "Camisa", "S", "Superior", "Blanco", 50000, "corte oversize");
         Prenda exacta = prenda(2, "Camisa regular", "Camisa", "M", "Superior", "Negro", 50000, "corte regular");
         Prenda pantalon = prenda(3, "Pantalón", "Pantalón", "M", "Inferior", "Azul", 50000, null);
-        when(catalogo.listar()).thenReturn(List.of(oversize, exacta, pantalon));
+        when(catalogo.listar()).thenReturn(List.of(oversize, exacta, pantalon,
+                prenda(4, "Bolso", "Bolsos", "Única", "Accesorio", "Negro", 20000, null)));
 
         var resultado = servicio.generar(perfil(200000));
 
         assertTrue(contiene(resultado, 2), "Debe priorizar la talla exacta.");
         assertFalse(contiene(resultado, 1), "La opción oversize inferior no debe desplazar a la talla exacta.");
+    }
+
+    @Test
+    void laGuiaExigeTresPiezasYRespetaElPresupuesto() {
+        var camisa = prenda(1, "Camisa", "Camisas", "M", "Superior", "Rojo", 50000, null);
+        var pantalon = prenda(2, "Pantalón", "Pantalones", "M", "Inferior", "Negro", 60000, null);
+        var bolso = prenda(3, "Bolso", "Bolsos", "Única", "Accesorio", "Negro", 30000, null);
+        var vestido = prenda(4, "Vestido", "Vestidos", "M", "Vestido", "Negro", 30000, null);
+        when(catalogo.listar()).thenReturn(List.of(camisa, pantalon, vestido, bolso));
+        var look = servicio.generar(perfil(140000));
+        assertEquals(3, look.piezas().size());
+        assertTrue(contiene(look, 1) && contiene(look, 2) && contiene(look, 3));
+        assertTrue(servicio.generar(perfil(139999)).piezas().isEmpty());
+        assertThrows(IllegalArgumentException.class,
+                () -> servicio.completarCesta(new CestaDtoRequest(perfil(200000), List.of(1, 4))));
     }
 
     private PerfilDtoRequest perfil(int presupuesto) {
@@ -115,7 +131,7 @@ class OutfitServiceImplTest {
                           String color, int precio, String atributos) {
         return new Prenda(id, "SKU-" + id, nombre, "Mujer", categoria, color, talla, "EU",
             "Algodón", null, null, null, null, null, null, null,
-            BigDecimal.valueOf(precio), "COP", 5, tipo, null, atributos);
+            BigDecimal.valueOf(precio), "COP", 5, tipo, null, atributos, null, null);
     }
 
     private boolean contiene(stylist.dto.response.OutfitDtoResponse resultado, int id) {
