@@ -1,5 +1,6 @@
 package stylist.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import stylist.dto.request.PerfilCuentaDtoRequest;
 import stylist.service.UsuarioService;
@@ -21,6 +22,7 @@ public class PerfilCuentaController {
     }
 
     @PutMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void guardar(Principal principal, @RequestBody PerfilCuentaDtoRequest perfil) {
         usuarios.guardarPerfil(principal.getName(), perfil);
     }

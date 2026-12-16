@@ -1,13 +1,13 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: zarastyle-postgres
+    container_name: ${STYLIST_DB_CONTAINER:-zarastyle-postgres}
     environment:
       POSTGRES_DB: stylist
       POSTGRES_USER: stylist
       POSTGRES_PASSWORD: stylist-demo
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${STYLIST_DB_PORT:-5433}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:

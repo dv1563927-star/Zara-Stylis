@@ -7,9 +7,9 @@ El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla he
 ## Arranque desde IntelliJ IDEA
 
 1. Abre la carpeta que contiene `pom.xml` e importa el proyecto Maven. En **File → Project Structure → Project** selecciona un JDK 21 instalado. Maven mantiene compatibilidad con Java 17.
-2. En la terminal del proyecto ejecuta `docker compose up -d --wait` y comprueba con `docker compose ps` que PostgreSQL esté en estado `healthy`.
+2. Deja Docker Desktop en ejecución con Docker Compose v2. En IntelliJ pulsa **Recargar todos los proyectos Maven** si acabas de actualizar el repositorio.
 3. En **Run → Edit Configurations** selecciona **ZaraStyle**. Para probar el panel, define `ADMIN_PASSWORD` en el entorno local del proceso de IntelliJ. El usuario predeterminado es `admin`. Evita guardar secretos en el archivo compartido de configuración. Deja `GEMINI_API_KEY` sin definir para la validación local sin consumo.
-4. Ejecuta **ZaraStyle**. Si el IDE no detecta la configuración, ejecuta la clase `stylist.StylistApplication`. Espera a que aparezca `Started StylistApplication` y abre http://localhost:3000.
+4. Selecciona **ZaraStyle** y pulsa ▶. También funciona al ejecutar la clase `stylist.StylistApplication` desde la raíz del proyecto. Spring Boot inicia PostgreSQL, espera a que esté listo, inicializa las tablas y carga el catálogo si está vacío. Al terminar abre el navegador. Si el sistema bloquea la apertura, usa http://localhost:3000. La primera ejecución puede tardar mientras Docker descarga la imagen.
 5. Prueba el catálogo, añade una prenda y completa el look. Al recargar la pestaña se recuperan las prendas disponibles. El estudio usa la única moneda disponible si no hay una preferencia guardada. No realiza conversiones de divisas.
 6. Valida el panel en una base de pruebas. Crea un producto con varios colores, tallas e imagen, edítalo y comprueba los cambios en el catálogo. El primer producto normalizado sustituye la vista del catálogo de demostración.
 
@@ -32,9 +32,13 @@ El script admite las variables opcionales `BASE_URL` y `CHROMIUM` (ruta al ejecu
 - Maven (o el wrapper Maven del entorno de desarrollo).
 - Una clave de Gemini es opcional para activar embeddings y explicaciones generadas.
 
-## Iniciar PostgreSQL y pgvector
+## PostgreSQL y pgvector
 
-Desde la raíz del repositorio:
+El arranque local desde las clases compiladas requiere que el directorio de trabajo contenga `compose.yaml`. Mantén libres los puertos 3000 y 5433. Al cerrar la aplicación PostgreSQL sigue activo. Puedes pararlo en Docker Desktop y la siguiente ejecución lo iniciará de nuevo. Conserva el volumen y el nombre del proyecto de Compose para reutilizar los datos.
+
+Si ya tienes PostgreSQL con pgvector, define `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno para utilizarlo sin iniciar Compose. Puedes desactivar la apertura del navegador con `STYLIST_OPEN_BROWSER=false`. El JAR empaquetado requiere una base en ejecución y no abre el navegador automáticamente.
+
+Para iniciar la base manualmente, por ejemplo antes de usar el JAR, ejecuta desde la raíz del proyecto lo siguiente.
 
 ```bash
 docker compose up -d --wait
