@@ -8,7 +8,8 @@ public record ChatDtoRequest(
     List<TurnoChat> historial,
     String seccion,
     String moneda,
-    BigDecimal presupuesto
+    BigDecimal presupuesto,
+    List<Integer> idsConjunto
 ) {
     public record TurnoChat(String rol, String contenido) {}
 }
