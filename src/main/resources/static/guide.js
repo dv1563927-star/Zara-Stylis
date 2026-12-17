@@ -129,7 +129,7 @@ function variantList(p) {
       if (amount > 0) budget.value = amount;
       if (!budget.reportValidity()) return;
     }
-    if (/formal|cena|oficina|elegante|boda/.test(q)) state.style = 'formal';
+    if (/formal|cena|oficina|elegante|boda|fiesta|evento|celebracion|graduacion|cumpleanos|noche/.test(q)) state.style = 'formal';
     if (/casual|informal|diario|relajado/.test(q)) state.style = 'casual';
     const cheaper = /barat|economi|menos caro/.test(q);
     const colors = new Set([...inventory.map(p => colorWord(p.color).split(' ')[0]),
@@ -342,9 +342,12 @@ function variantList(p) {
       say(result.respuesta || 'No recibí una respuesta del asistente.');
       // El motor actual aplica cambios concretos al look visible; Gemini mantiene la conversación.
       const solicitudNormalizada = normalize(message);
-      const solicitaLook = /(?:outfit|look|conjunto|otra propuesta|otra combinacion|mas opciones|mas barato)/.test(solicitudNormalizada)
-        || /(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propon|genera|generame|hazme|combina).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|ropa|look|outfit|conjunto)/.test(solicitudNormalizada)
-        || /(?:cambia|cambiar|conserva|mantener).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|color|talla)/.test(solicitudNormalizada);
+      const pideLookDirectamente = /(?:outfit|look|conjunto|otra propuesta|otra combinacion|mas opciones|mas barato|que me pongo|que puedo ponerme|como me visto)/.test(solicitudNormalizada);
+      const pideRecomendacionParaOcasión = /(?:recomiend|recomendas|que me quedaria|que me quedaria bien|que me favorece|ponerme|vestirme|usar)/.test(solicitudNormalizada)
+        && /(?:fiesta|evento|cena|boda|graduacion|cumpleanos|celebracion|oficina|trabajo|viaje|salida|noche|ocasion|ropa|prenda|look)/.test(solicitudNormalizada);
+      const pidePrendasConcretas = /(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propon|genera|generame|hazme|combina).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|ropa|look|outfit|conjunto)/.test(solicitudNormalizada);
+      const editaLook = /(?:cambia|cambiar|conserva|mantener).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|color|talla)/.test(solicitudNormalizada);
+      const solicitaLook = pideLookDirectamente || pideRecomendacionParaOcasión || pidePrendasConcretas || editaLook;
       if (solicitaLook) choose(message, [], false);
     } catch (error) {
       say(error.message || 'No pude conectar con el asistente. Inténtalo de nuevo.');
