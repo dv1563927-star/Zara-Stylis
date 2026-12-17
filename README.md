@@ -43,6 +43,23 @@ El script admite las variables opcionales `BASE_URL` y `CHROMIUM` (ruta al ejecu
 - Maven (o el wrapper Maven del entorno de desarrollo).
 - Una clave de Gemini es opcional para activar embeddings y explicaciones generadas.
 
+## Compatibilidad del Estudio de estilo
+
+El endpoint de conjuntos devuelve un objeto `compatibilidad` con un porcentaje general y el desglose de colorimetría, afinidad de estilo, medidas/ajuste y ocasión. La interfaz muestra estos valores en el Estudio de estilo. Los porcentajes se calculan en Java con reglas deterministas a partir de la solicitud, el perfil y los atributos registrados en el catálogo; Gemini no genera ni inventa las cifras.
+
+El promedio general utiliza estos pesos cuando los datos están disponibles:
+
+| Criterio | Peso |
+| --- | ---: |
+| Colorimetría o colores preferidos | 25 % |
+| Afinidad con la solicitud y estilos preferidos | 30 % |
+| Medidas y ajuste estimado | 30 % |
+| Adecuación a la ocasión | 15 % |
+
+Los pesos se normalizan entre los criterios que sí pueden calcularse. Si falta información, el criterio aparece como **Sin datos** y no reduce artificialmente el promedio. La afinidad de estilo reutiliza la puntuación híbrida: 70 % similitud semántica de Gemini y 30 % coincidencia léxica. El criterio de medidas compara las medidas registradas de la prenda con las medidas corporales y la holgura elegida. Colorimetría utiliza la estación o el subtono y, como alternativa, los colores preferidos. La ocasión se estima mediante términos asociados a cada ocasión presentes en la ficha de la prenda.
+
+Estos resultados son estimaciones orientativas, no una garantía de ajuste ni un diagnóstico profesional de colorimetría. El tipo de cuerpo y el tono de piel descriptivo todavía no se puntúan: para hacerlo de forma responsable hacen falta atributos estructurados de silueta y reglas de diseño registradas para cada prenda. Si el catálogo no contiene medidas suficientes, el criterio de ajuste no se calcula.
+
 ## Persistencia y base externa opcional
 
 La base local se guarda en `.stylist/postgres-14`. Al detener la aplicación normalmente, Spring cierra PostgreSQL y conserva los datos. Usa la misma carpeta del proyecto, evita ejecutar dos instancias con el mismo directorio y no borres `.stylist`. Esta carpeta está excluida de Git. Puedes cambiar la ubicación con `STYLIST_DATA_DIR` y desactivar el navegador con `STYLIST_OPEN_BROWSER=false`.
