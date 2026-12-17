@@ -6,7 +6,7 @@ El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla he
 
 ## Asistente de estilo
 
-En **Asistente**, elige sección, moneda y presupuesto. El chat envía los mensajes a `POST /api/chat`, usa Gemini para responder de forma conversacional y conserva hasta los últimos diez turnos como contexto. El servicio recupera prendas del catálogo con búsqueda semántica y léxica para fundamentar tallas, colores, precios y stock. Si la persona solicita crear o modificar un look, la interfaz conserva el motor de combinaciones existente para actualizar las tres piezas visibles.
+En **Asistente**, elige sección, moneda y presupuesto. El chat envía los mensajes a `POST /api/chat`, usa Gemini para responder de forma conversacional y conserva hasta los últimos diez mensajes como contexto. El servicio recupera prendas del catálogo con búsqueda semántica y léxica para fundamentar tallas, colores, precios y stock. Si la persona solicita crear o modificar un look, la interfaz conserva el motor de combinaciones existente para actualizar las tres piezas visibles.
 
 Cada propuesta del asistente y del estudio lleva una camisa o blusa, un pantalón o vaquero y un accesorio. El catálogo y la cesta manual permiten otras prendas. En el estudio, **Continuar con el asistente** incorpora las piezas compatibles a la conversación.
 
