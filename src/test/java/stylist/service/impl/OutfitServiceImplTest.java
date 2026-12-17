@@ -27,7 +27,7 @@ class OutfitServiceImplTest {
         gemini = mock(BusquedaSemantica.class);
         motor = mock(MotorFrecuencia.class);
         when(gemini.disponible()).thenReturn(false);
-        servicio = new OutfitServiceImpl(catalogo, gemini, motor, new PrendaMapper());
+        servicio = new OutfitServiceImpl(catalogo, gemini, motor, new PrendaMapper(), new CompatibilidadEstilo());
     }
 
     @Test
