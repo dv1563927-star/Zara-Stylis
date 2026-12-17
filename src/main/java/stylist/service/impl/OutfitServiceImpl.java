@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import stylist.dto.request.CambioDtoRequest;
 import stylist.dto.request.CestaDtoRequest;
 import stylist.dto.request.PerfilDtoRequest;
+import stylist.dto.response.CompatibilidadDtoResponse;
 import stylist.dto.response.DisponibilidadDtoResponse;
 import stylist.dto.response.OutfitDtoResponse;
 import stylist.dto.response.PiezaDtoResponse;
@@ -38,13 +39,16 @@ public class OutfitServiceImpl implements OutfitService {
     private final BusquedaSemantica gemini;
     private final MotorFrecuencia motorFrecuencia;
     private final PrendaMapper mapper;
+    private final CompatibilidadEstilo compatibilidadEstilo;
 
     public OutfitServiceImpl(CatalogoRepository catalogo, BusquedaSemantica gemini,
-                             MotorFrecuencia motorFrecuencia, PrendaMapper mapper) {
+                             MotorFrecuencia motorFrecuencia, PrendaMapper mapper,
+                             CompatibilidadEstilo compatibilidadEstilo) {
         this.catalogo = catalogo;
         this.gemini = gemini;
         this.motorFrecuencia = motorFrecuencia;
         this.mapper = mapper;
+        this.compatibilidadEstilo = compatibilidadEstilo;
     }
 
     private static String normal(String text) {
@@ -149,10 +153,10 @@ public class OutfitServiceImpl implements OutfitService {
         if (conjuntos.isEmpty()) {
             return new OutfitDtoResponse(List.of(), BigDecimal.ZERO,
                 "No encontramos una combinación con esas condiciones. Prueba otro presupuesto, sección o medidas.",
-                modo(cercania), filtros.limite());
+                modo(cercania), filtros.limite(), null);
         }
         int opciones = Math.min(12, conjuntos.size());
-        return respuesta(conjuntos.get(Math.floorMod(perfil.variante(), opciones)).piezas(), filtros, cercania);
+        return respuesta(conjuntos.get(Math.floorMod(perfil.variante(), opciones)).piezas(), filtros, cercania, perfil);
     }
 
     private List<Prenda> elegibles(PerfilDtoRequest p, Filtros f, List<Prenda> prendas) {
@@ -417,7 +421,7 @@ public class OutfitServiceImpl implements OutfitService {
         agregar(conjuntos, base, ordenadas, filtros.limite());
         Conjunto mejor = conjuntos.stream().max(Comparator.comparingDouble(Conjunto::puntuacion))
             .orElse(new Conjunto(List.copyOf(base), puntuar(base)));
-        return respuesta(mejor.piezas(), filtros, cercania);
+        return respuesta(mejor.piezas(), filtros, cercania, cesta.perfil());
     }
 
     @Override
@@ -450,10 +454,10 @@ public class OutfitServiceImpl implements OutfitService {
             }
         }
         if (mejor == null) throw new IllegalArgumentException("No hay otra pieza de este tipo que cumpla tus filtros y presupuesto.");
-        return respuesta(mejor.piezas(), filtros, cercania);
+        return respuesta(mejor.piezas(), filtros, cercania, cambio.perfil());
     }
 
-    private OutfitDtoResponse respuesta(List<Pieza> piezas, Filtros f, Map<Integer, Double> cercania) {
+    private OutfitDtoResponse respuesta(List<Pieza> piezas, Filtros f, Map<Integer, Double> cercania, PerfilDtoRequest perfil) {
         String descripcion = cercania.isEmpty() ? "" : gemini.explicar(f.estilo(), piezas.stream().map(Pieza::prenda).toList());
         if (descripcion.isBlank()) {
             String colores = piezas.stream().map(x -> x.prenda().color().toLowerCase(Locale.ROOT)).distinct()
@@ -463,7 +467,9 @@ public class OutfitServiceImpl implements OutfitService {
         var respuesta = piezas.stream().map(pieza -> new PiezaDtoResponse(
             mapper.aDto(pieza.prenda()), pieza.tipo(), pieza.ajuste(), pieza.confianza(), pieza.puntuacion()
         )).toList();
-        return new OutfitDtoResponse(respuesta, total(piezas), descripcion, modo(cercania), f.limite());
+        CompatibilidadDtoResponse puntuacionCompatibilidad = compatibilidadEstilo.calcular(
+            perfil, piezas.stream().map(Pieza::prenda).toList(), cercania);
+        return new OutfitDtoResponse(respuesta, total(piezas), descripcion, modo(cercania), f.limite(), puntuacionCompatibilidad);
     }
 
     private String modo(Map<Integer, Double> cercania) {
