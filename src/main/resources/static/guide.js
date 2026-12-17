@@ -280,7 +280,7 @@ function variantList(p) {
       'El catálogo cambió. Solicita una nueva propuesta.' : 'Tu primera propuesta aparecerá aquí. Elige una sección y pulsa «Proponer look».', 'hint'));
     get('guide-summary').hidden = !items.length;
     get('guide-total').textContent = money(total(items), items[0]?.moneda);
-    get('guide-send').textContent = items.length ? 'Enviar' : 'Proponer look';
+    get('guide-send').textContent = 'Enviar';
     get('guide-next').hidden = !items.length;
   }
 
@@ -327,7 +327,7 @@ function variantList(p) {
     input.value = '';
     get('guide-send').disabled = true;
     try {
-      const historial = state.messages.slice(0, -1).map(([contenido, user]) => ({
+      const historial = state.messages.slice(-13, -1).map(([contenido, user]) => ({
         rol: user ? 'user' : 'assistant',
         contenido
       }));
