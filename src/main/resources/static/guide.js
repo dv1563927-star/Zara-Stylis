@@ -41,6 +41,7 @@ function variantList(p) {
   const defaults = () => ({ messages: [], looks: [], active: -1, avoid: [[], [], []], style: '', focus: 0 });
   let state = defaults();
   let checking = false;
+  let chatBusy = false;
 
   function role(p) {
     return p.aptaGuia ? ['Superior', 'Inferior', 'Accesorio'].indexOf(p.tipo) : -1;
@@ -73,7 +74,7 @@ function variantList(p) {
     settings(state.settings || [get('section').value || 'Mujer', get('currency').value, get('budget').value]);
     log.replaceChildren();
     input.value = '';
-    append('¿Qué te apetece llevar? Prueba «Una camisa blanca para una cena», «Cambia el pantalón» o «Otro look más barato».');
+    append('Soy tu asistente ZaraStyle. Pregúntame sobre moda, tallas, colores, prendas del catálogo o cómo completar tu look.');
     state.messages.forEach(([text, user]) => append(text, user));
     render();
   }
@@ -318,10 +319,38 @@ function variantList(p) {
   }
 
   currency.onchange = () => { budget.value = currency.value === 'COP' ? 500000 : 150; };
+  async function askAssistant(text) {
+    const message = String(text || '').trim();
+    if (!message || chatBusy) return;
+    chatBusy = true;
+    say(message, true);
+    input.value = '';
+    get('guide-send').disabled = true;
+    try {
+      const historial = state.messages.slice(0, -1).map(([contenido, user]) => ({
+        rol: user ? 'user' : 'assistant',
+        contenido
+      }));
+      const result = await api('chat', {
+        mensaje: message,
+        historial,
+        seccion: section.value,
+        moneda: currency.value,
+        presupuesto: Number(budget.value) || null
+      });
+      say(result.respuesta || 'No recibí una respuesta del asistente.');
+    } catch (error) {
+      say(error.message || 'No pude conectar con el asistente. Inténtalo de nuevo.');
+    } finally {
+      chatBusy = false;
+      get('guide-send').disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
   get('guide-form').onsubmit = event => {
     event.preventDefault();
-    choose(input.value.trim() || 'Otra propuesta');
-    input.value = '';
+    askAssistant(input.value);
   };
   get('guide-next').onclick = () => choose('Otra propuesta');
   get('guide-buy').onclick = confirmLook;
