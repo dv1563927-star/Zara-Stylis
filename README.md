@@ -6,7 +6,7 @@ El catálogo de demostración se importa desde `catalogo.csv` cuando la tabla he
 
 ## Asistente de estilo
 
-En **Asistente**, elige sección, moneda y presupuesto. Escribe «Quiero una camisa blanca y un pantalón negro para una cena». Después prueba «No me gusta la camisa blanca», «Conserva la camisa y cambia el pantalón», «Otro look más barato» o «Anterior». El asistente interpreta palabras clave en español localmente. No envía el chat a Gemini.
+En **Asistente**, elige sección, moneda y presupuesto. El chat envía los mensajes a `POST /api/chat`, usa Gemini para responder de forma conversacional y conserva hasta los últimos diez turnos como contexto. El servicio recupera prendas del catálogo con búsqueda semántica y léxica para fundamentar tallas, colores, precios y stock. Si la persona solicita crear o modificar un look, la interfaz conserva el motor de combinaciones existente para actualizar las tres piezas visibles.
 
 Cada propuesta del asistente y del estudio lleva una camisa o blusa, un pantalón o vaquero y un accesorio. El catálogo y la cesta manual permiten otras prendas. En el estudio, **Continuar con el asistente** incorpora las piezas compatibles a la conversación.
 
@@ -102,6 +102,7 @@ mvn spring-boot:run
 Si `ADMIN_PASSWORD` está vacío, no se crea ninguna cuenta administrativa y las rutas `/api/admin/**` permanecen inaccesibles. No uses la contraseña de demostración de PostgreSQL como contraseña de administrador.
 
 Rutas principales:
+- `POST /api/chat`: recibe `mensaje`, `historial` (hasta 12 turnos), `seccion`, `moneda`, `presupuesto` e `idsConjunto`; devuelve `respuesta` generada por Gemini con contexto de conversación, prendas recuperadas y el look seleccionado.
 - `POST /api/cesta/completar`: recibir los IDs de la cesta y un perfil de preferencias; conserva los productos elegidos y propone prendas principales o accesorios faltantes dentro del presupuesto y stock.
 - `GET /api/admin/productos`: listar productos.
 - `GET /api/admin/productos/{id}`: consultar ficha completa.
@@ -124,7 +125,7 @@ Define `GEMINI_API_KEY` en las variables de entorno del proceso que ejecuta Spri
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` |
 
-El modelo de embeddings debe admitir las tareas de recuperación utilizadas por el cliente y generar vectores de 768 dimensiones. Sin una clave válida, el motor de términos y las reglas del catálogo siguen disponibles; no se generan embeddings ni explicaciones con Gemini.
+El modelo de embeddings debe admitir las tareas de recuperación utilizadas por el cliente y generar vectores de 768 dimensiones. Sin una clave válida, las recomendaciones basadas en reglas y términos siguen disponibles, pero el chat conversacional y la búsqueda semántica con Gemini no estarán disponibles.
 
 ## Arquitectura
 
