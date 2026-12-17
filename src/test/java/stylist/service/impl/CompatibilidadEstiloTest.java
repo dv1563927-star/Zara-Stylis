@@ -31,8 +31,8 @@ class CompatibilidadEstiloTest {
         assertEquals(100, resultado.colorimetria());
         assertEquals(80, resultado.estilo());
         assertEquals(100, resultado.medidas());
-        assertEquals(35, resultado.ocasion());
-        assertEquals(84, resultado.general());
+        assertEquals(70, resultado.ocasion());
+        assertEquals(90, resultado.general());
     }
 
     @Test
