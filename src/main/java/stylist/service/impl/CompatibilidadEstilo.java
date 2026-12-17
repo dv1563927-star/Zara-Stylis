@@ -16,7 +16,6 @@ import java.util.regex.Pattern;
  */
 @Component
 class CompatibilidadEstilo {
-    private static final Pattern CAMPO = Pattern.compile("(?i)%s\\s*:\\s*([^.;]+)");
     private static final Set<String> NEUTROS = Set.of(
         "negro", "blanco", "crema", "crudo", "marfil", "gris", "arena", "chocolate", "azul marino"
     );
@@ -36,7 +35,7 @@ class CompatibilidadEstilo {
     CompatibilidadDtoResponse calcular(PerfilDtoRequest perfil, List<Prenda> prendas,
                                         Map<Integer, Double> afinidades) {
         Integer color = promedio(prendas.stream().map(p -> color(p, perfil)).toList());
-        Integer estilo = promedio(prendas.stream().map(p -> estilo(p, afinidades)).toList());
+        Integer estilo = promedio(prendas.stream().map(p -> estilo(p, perfil, afinidades)).toList());
         Integer medidas = promedio(prendas.stream().map(p -> medidas(p, perfil)).toList());
         Integer ocasion = promedio(prendas.stream().map(p -> ocasion(p, perfil)).toList());
 
@@ -66,6 +65,16 @@ class CompatibilidadEstilo {
             if (NEUTROS.contains(color)) return 82;
             return 48;
         }
+        String subtono = normal(campo(perfil.solicitud(), "Subtono"));
+        if (subtono.equals("calido") || subtono.equals("frio")) {
+            List<String> paleta = subtono.equals("calido")
+                ? List.of("coral", "durazno", "melocoton", "camel", "mostaza", "oliva", "terracota", "chocolate", "crema")
+                : List.of("azul", "celeste", "lavanda", "lila", "rosa", "malva", "gris", "esmeralda", "fucsia", "borgona");
+            if (contiene(color, paleta)) return 95;
+            if (NEUTROS.contains(color)) return 80;
+            return 52;
+        }
+        if (subtono.equals("neutro") && NEUTROS.contains(color)) return 90;
         if (!preferidos.isBlank()) {
             List<String> colores = Arrays.stream(preferidos.split("[,;/]"))
                 .map(CompatibilidadEstilo::normal).filter(s -> !s.isBlank()).toList();
@@ -76,8 +85,11 @@ class CompatibilidadEstilo {
         return null;
     }
 
-    private Integer estilo(Prenda prenda, Map<Integer, Double> afinidades) {
-        if (afinidades == null || !afinidades.containsKey(prenda.id())) return null;
+    private Integer estilo(Prenda prenda, PerfilDtoRequest perfil, Map<Integer, Double> afinidades) {
+        String favoritos = campo(perfil.solicitud(), "Estilos preferidos");
+        String solicitud = perfil.solicitud() == null ? "" : perfil.solicitud().split("\\\\.", 2)[0].strip();
+        boolean hayPreferencia = !favoritos.isBlank() || !solicitud.isBlank() && !solicitud.contains(":");
+        if (!hayPreferencia || afinidades == null || !afinidades.containsKey(prenda.id())) return null;
         double valor = Math.max(0, Math.min(1, afinidades.get(prenda.id())));
         return (int) Math.round(valor * 100);
     }
