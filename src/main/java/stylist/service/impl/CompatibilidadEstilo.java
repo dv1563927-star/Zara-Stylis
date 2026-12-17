@@ -88,7 +88,7 @@ class CompatibilidadEstilo {
 
     private Integer estilo(Prenda prenda, PerfilDtoRequest perfil, Map<Integer, Double> afinidades) {
         String favoritos = campo(perfil.solicitud(), "Estilos preferidos");
-        String solicitud = perfil.solicitud() == null ? "" : perfil.solicitud().split("\\\\.", 2)[0].strip();
+        String solicitud = perfil.solicitud() == null ? "" : perfil.solicitud().split("\\.", 2)[0].strip();
         boolean hayPreferencia = !favoritos.isBlank() || !solicitud.isBlank() && !solicitud.contains(":");
         if (!hayPreferencia || afinidades == null || !afinidades.containsKey(prenda.id())) return null;
         double valor = Math.max(0, Math.min(1, afinidades.get(prenda.id())));
