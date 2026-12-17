@@ -341,9 +341,11 @@ function variantList(p) {
       });
       say(result.respuesta || 'No recibí una respuesta del asistente.');
       // El motor actual aplica cambios concretos al look visible; Gemini mantiene la conversación.
-      if (/(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propón|genera|generame|hazme|combina|outfit|look|conjunto|cambia|cambiar|mas barato|otro color|conserva|mantén|mantener|otra propuesta|otra combinacion|mas opciones)/.test(normalize(message))) {
-        choose(message, [], false);
-      }
+      const solicitudNormalizada = normalize(message);
+      const solicitaLook = /(?:outfit|look|conjunto|otra propuesta|otra combinacion|mas opciones|mas barato)/.test(solicitudNormalizada)
+        || /(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propon|genera|generame|hazme|combina).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|ropa|look|outfit|conjunto)/.test(solicitudNormalizada)
+        || /(?:cambia|cambiar|conserva|mantener).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|color|talla)/.test(solicitudNormalizada);
+      if (solicitaLook) choose(message, [], false);
     } catch (error) {
       say(error.message || 'No pude conectar con el asistente. Inténtalo de nuevo.');
     } finally {
