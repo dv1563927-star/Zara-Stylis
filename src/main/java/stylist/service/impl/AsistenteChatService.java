@@ -84,9 +84,11 @@ public class AsistenteChatService {
                 || request.idsConjunto().stream().distinct().count() != request.idsConjunto().size())) {
             throw new IllegalArgumentException("El conjunto actual no es válido.");
         }
+        BigDecimal maximo = request.moneda() != null && request.moneda().equalsIgnoreCase("EUR")
+            ? new BigDecimal("5000") : new BigDecimal("5000000");
         if (request.presupuesto() != null && (request.presupuesto().signum() <= 0
-                || request.presupuesto().compareTo(new BigDecimal("5000000")) > 0)) {
-            throw new IllegalArgumentException("El presupuesto debe estar entre 1 y 5.000.000.");
+                || request.presupuesto().compareTo(maximo) > 0)) {
+            throw new IllegalArgumentException("El presupuesto supera el máximo permitido para la moneda seleccionada.");
         }
         if (request.moneda() != null && !List.of("COP", "EUR").contains(request.moneda().toUpperCase(Locale.ROOT))) {
             throw new IllegalArgumentException("La moneda debe ser COP o EUR.");
