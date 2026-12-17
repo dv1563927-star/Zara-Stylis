@@ -58,6 +58,7 @@ class CompatibilidadEstilo {
         String temporada = campo(perfil.solicitud(), "Colorimetría");
         String preferidos = campo(perfil.solicitud(), "Colores preferidos");
         String color = normal(prenda.color());
+        if (color.isBlank()) return null;
         if (!temporada.isBlank()) {
             List<String> paleta = PALETAS.get(normal(temporada));
             if (paleta == null) return null;
