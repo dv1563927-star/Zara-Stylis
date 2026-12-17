@@ -45,9 +45,9 @@ class CompatibilidadEstilo {
         if (estilo != null) { suma += estilo * 30; pesos += 30; }
         if (medidas != null) { suma += medidas * 30; pesos += 30; }
         if (ocasion != null) { suma += ocasion * 15; pesos += 15; }
-        Integer general = pesos == 0 ? null : (int) Math.round(suma / pesos);
         int aplicados = (color == null ? 0 : 1) + (estilo == null ? 0 : 1)
             + (medidas == null ? 0 : 1) + (ocasion == null ? 0 : 1);
+        Integer general = pesos == 0 || aplicados < 2 ? null : (int) Math.round(suma / pesos);
         String resumen = general == null
             ? "Completa tu perfil y preferencias para calcular la compatibilidad."
             : "Resultado basado en " + aplicados + " de 4 criterios. Los criterios sin información suficiente no se incluyen.";
