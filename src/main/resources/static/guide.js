@@ -41,6 +41,7 @@ function variantList(p) {
   const defaults = () => ({ messages: [], looks: [], active: -1, avoid: [[], [], []], style: '', focus: 0 });
   let state = defaults();
   let checking = false;
+  let chatBusy = false;
 
   function role(p) {
     return p.aptaGuia ? ['Superior', 'Inferior', 'Accesorio'].indexOf(p.tipo) : -1;
@@ -73,7 +74,7 @@ function variantList(p) {
     settings(state.settings || [get('section').value || 'Mujer', get('currency').value, get('budget').value]);
     log.replaceChildren();
     input.value = '';
-    append('¿Qué te apetece llevar? Prueba «Una camisa blanca para una cena», «Cambia el pantalón» o «Otro look más barato».');
+    append('Soy tu asistente ZaraStyle. Pregúntame sobre moda, tallas, colores, prendas del catálogo o cómo completar tu look.');
     state.messages.forEach(([text, user]) => append(text, user));
     render();
   }
@@ -112,9 +113,9 @@ function variantList(p) {
     return accents.length > 1 ? -8 : 2;
   }
 
-  function choose(text, seed = []) {
+  function choose(text, seed = [], registrar = true) {
     if (checking || !get('guide-form').reportValidity()) return;
-    say(text, true);
+    if (registrar) say(text, true);
     const q = colorWord(text);
     const before = selected();
     if (/vestido|falda|short/.test(q) && !/sin |no /.test(q)) {
@@ -128,7 +129,7 @@ function variantList(p) {
       if (amount > 0) budget.value = amount;
       if (!budget.reportValidity()) return;
     }
-    if (/formal|cena|oficina|elegante|boda/.test(q)) state.style = 'formal';
+    if (/formal|cena|oficina|elegante|boda|fiesta|evento|celebracion|graduacion|cumpleanos|noche/.test(q)) state.style = 'formal';
     if (/casual|informal|diario|relajado/.test(q)) state.style = 'casual';
     const cheaper = /barat|economi|menos caro/.test(q);
     const colors = new Set([...inventory.map(p => colorWord(p.color).split(' ')[0]),
@@ -279,7 +280,7 @@ function variantList(p) {
       'El catálogo cambió. Solicita una nueva propuesta.' : 'Tu primera propuesta aparecerá aquí. Elige una sección y pulsa «Proponer look».', 'hint'));
     get('guide-summary').hidden = !items.length;
     get('guide-total').textContent = money(total(items), items[0]?.moneda);
-    get('guide-send').textContent = items.length ? 'Enviar' : 'Proponer look';
+    get('guide-send').textContent = 'Enviar';
     get('guide-next').hidden = !items.length;
   }
 
@@ -318,10 +319,48 @@ function variantList(p) {
   }
 
   currency.onchange = () => { budget.value = currency.value === 'COP' ? 500000 : 150; };
+  async function askAssistant(text) {
+    const message = String(text || '').trim();
+    if (!message || chatBusy) return;
+    chatBusy = true;
+    say(message, true);
+    input.value = '';
+    get('guide-send').disabled = true;
+    try {
+      const historial = state.messages.slice(-13, -1).map(([contenido, user]) => ({
+        rol: user ? 'user' : 'assistant',
+        contenido
+      }));
+      const result = await api('chat', {
+        mensaje: message,
+        historial,
+        seccion: section.value,
+        moneda: currency.value,
+        presupuesto: Number(budget.value) || null,
+        idsConjunto: selected().map(prenda => prenda.id)
+      });
+      say(result.respuesta || 'No recibí una respuesta del asistente.');
+      // El motor actual aplica cambios concretos al look visible; Gemini mantiene la conversación.
+      const solicitudNormalizada = normalize(message);
+      const pideLookDirectamente = /(?:outfit|look|conjunto|otra propuesta|otra combinacion|mas opciones|mas barato|que me pongo|que puedo ponerme|como me visto)/.test(solicitudNormalizada);
+      const pideRecomendacionParaOcasión = /(?:recomiend|recomendas|que me quedaria|que me quedaria bien|que me favorece|ponerme|vestirme|usar)/.test(solicitudNormalizada)
+        && /(?:fiesta|evento|cena|boda|graduacion|cumpleanos|celebracion|oficina|trabajo|viaje|salida|noche|ocasion|ropa|prenda|look)/.test(solicitudNormalizada);
+      const pidePrendasConcretas = /(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propon|genera|generame|hazme|combina).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|ropa|look|outfit|conjunto)/.test(solicitudNormalizada);
+      const editaLook = /(?:cambia|cambiar|conserva|mantener).*(?:camisa|blusa|pantalon|jean|accesorio|prenda|color|talla)/.test(solicitudNormalizada);
+      const solicitaLook = pideLookDirectamente || pideRecomendacionParaOcasión || pidePrendasConcretas || editaLook;
+      if (solicitaLook) choose(message, [], false);
+    } catch (error) {
+      say(error.message || 'No pude conectar con el asistente. Inténtalo de nuevo.');
+    } finally {
+      chatBusy = false;
+      get('guide-send').disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
   get('guide-form').onsubmit = event => {
     event.preventDefault();
-    choose(input.value.trim() || 'Otra propuesta');
-    input.value = '';
+    askAssistant(input.value);
   };
   get('guide-next').onclick = () => choose('Otra propuesta');
   get('guide-buy').onclick = confirmLook;
