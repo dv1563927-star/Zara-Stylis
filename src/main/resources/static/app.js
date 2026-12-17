@@ -279,6 +279,53 @@ function pending(value) {
   document.querySelectorAll('.replace').forEach(element => { element.disabled = value; });
 }
 
+function displayCompatibility(compatibility) {
+  const panel = get('compatibility');
+  panel.replaceChildren();
+  if (!compatibility) {
+    panel.hidden = true;
+    return;
+  }
+
+  const heading = node('div', '', 'compatibility-heading');
+  heading.append(
+    node('strong', 'Compatibilidad estimada'),
+    node('span', compatibility.general == null ? 'Sin datos suficientes' : compatibility.general + '%')
+  );
+  panel.append(heading);
+
+  const criteria = [
+    ['Colorimetría', compatibility.colorimetria],
+    ['Estilo y preferencias', compatibility.estilo],
+    ['Medidas y ajuste', compatibility.medidas],
+    ['Ocasión', compatibility.ocasion]
+  ];
+  const list = node('div', '', 'compatibility-list');
+  for (const [label, value] of criteria) {
+    const row = node('div', '', 'compatibility-item');
+    const top = node('div', '', 'compatibility-item-heading');
+    top.append(node('span', label), node('strong', value == null ? 'Sin datos' : value + '%'));
+    const track = node('div', '', 'compatibility-track');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', label);
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    if (value == null) {
+      track.setAttribute('aria-valuetext', 'No calculado: faltan datos');
+      track.classList.add('is-unavailable');
+    } else {
+      track.setAttribute('aria-valuenow', String(value));
+      const fill = node('span', '', 'compatibility-fill');
+      fill.style.width = value + '%';
+      track.append(fill);
+    }
+    row.append(top, track);
+    list.append(row);
+  }
+  panel.append(list, node('p', compatibility.resumen || '', 'hint'));
+  panel.hidden = false;
+}
+
 function display(data) {
   current = data;
   get('outfit').replaceChildren(...data.piezas.map(piece => productCard(piece.prenda, piece)));
@@ -289,6 +336,7 @@ function display(data) {
   get('explanation').textContent = data.descripcion;
   const currency = data.piezas[0].prenda.moneda || 'COP';
   get('method').textContent = data.modo + ' · Límite ' + money(data.limite, currency);
+  displayCompatibility(data.compatibilidad);
   get('total').textContent = money(data.total, currency);
   get('feedback-status').textContent = '';
   document.querySelectorAll('[data-feedback]').forEach(element => { element.disabled = false; });
