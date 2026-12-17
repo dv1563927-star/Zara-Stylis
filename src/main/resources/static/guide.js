@@ -336,11 +336,12 @@ function variantList(p) {
         historial,
         seccion: section.value,
         moneda: currency.value,
-        presupuesto: Number(budget.value) || null
+        presupuesto: Number(budget.value) || null,
+        idsConjunto: selected().map(prenda => prenda.id)
       });
       say(result.respuesta || 'No recibí una respuesta del asistente.');
       // El motor actual aplica cambios concretos al look visible; Gemini mantiene la conversación.
-      if (/(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propón|genera|generame|hazme|combina|outfit|look|conjunto|cambia|cambiar|mas barato|otro color|conserva|mantén|mantener)/.test(normalize(message))) {
+      if (/(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propón|genera|generame|hazme|combina|outfit|look|conjunto|cambia|cambiar|mas barato|otro color|conserva|mantén|mantener|otra propuesta|otra combinacion|mas opciones)/.test(normalize(message))) {
         choose(message, [], false);
       }
     } catch (error) {
