@@ -113,9 +113,9 @@ function variantList(p) {
     return accents.length > 1 ? -8 : 2;
   }
 
-  function choose(text, seed = []) {
+  function choose(text, seed = [], registrar = true) {
     if (checking || !get('guide-form').reportValidity()) return;
-    say(text, true);
+    if (registrar) say(text, true);
     const q = colorWord(text);
     const before = selected();
     if (/vestido|falda|short/.test(q) && !/sin |no /.test(q)) {
@@ -339,6 +339,10 @@ function variantList(p) {
         presupuesto: Number(budget.value) || null
       });
       say(result.respuesta || 'No recibí una respuesta del asistente.');
+      // El motor actual aplica cambios concretos al look visible; Gemini mantiene la conversación.
+      if (/(?:quiero|busco|necesito|crea|creame|arma|armame|propone|propón|genera|generame|hazme|combina|outfit|look|conjunto|cambia|cambiar|mas barato|otro color|conserva|mantén|mantener)/.test(normalize(message))) {
+        choose(message, [], false);
+      }
     } catch (error) {
       say(error.message || 'No pude conectar con el asistente. Inténtalo de nuevo.');
     } finally {
