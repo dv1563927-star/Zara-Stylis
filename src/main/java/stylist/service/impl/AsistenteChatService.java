@@ -52,8 +52,12 @@ public class AsistenteChatService {
             .sorted(Comparator.comparingDouble((Prenda p) -> scores.getOrDefault(p.id(), 0.0)).reversed())
             .limit(10)
             .toList();
+        List<Integer> idsConjunto = request.idsConjunto() == null ? List.of() : request.idsConjunto();
+        List<Prenda> conjuntoActual = prendas.stream()
+            .filter(p -> idsConjunto.contains(p.id()))
+            .toList();
 
-        String prompt = construirPrompt(request, contextoConversacion, consulta, relevantes, prendas.size());
+        String prompt = construirPrompt(request, contextoConversacion, consulta, relevantes, conjuntoActual, prendas.size());
         try {
             String respuesta = gemini.generarTexto(prompt);
             if (respuesta == null || respuesta.isBlank()) {
@@ -75,6 +79,10 @@ public class AsistenteChatService {
         }
         if (request.historial() != null && request.historial().size() > 12) {
             throw new IllegalArgumentException("El historial enviado es demasiado largo.");
+        }
+        if (request.idsConjunto() != null && (request.idsConjunto().size() > 3
+                || request.idsConjunto().stream().distinct().count() != request.idsConjunto().size())) {
+            throw new IllegalArgumentException("El conjunto actual no es válido.");
         }
         if (request.presupuesto() != null && (request.presupuesto().signum() <= 0
                 || request.presupuesto().compareTo(new BigDecimal("5000000")) > 0)) {
@@ -110,7 +118,7 @@ public class AsistenteChatService {
     }
 
     private String construirPrompt(ChatDtoRequest request, String historial, String mensaje,
-                                   List<Prenda> relevantes, int totalCatalogo) {
+                                   List<Prenda> relevantes, List<Prenda> conjuntoActual, int totalCatalogo) {
         String moneda = request.moneda() == null ? "COP" : request.moneda().toUpperCase(Locale.ROOT);
         String seccion = request.seccion() == null || request.seccion().isBlank() ? "Mujer" : request.seccion();
         String presupuesto = request.presupuesto() == null ? "No indicado"
@@ -125,6 +133,13 @@ public class AsistenteChatService {
                 valor(p.pecho()), valor(p.cintura()), valor(p.cadera()), valor(p.largo()), valor(p.entrepierna()),
                 p.aptaGuia()));
         }
+
+        String fichasConjunto = conjuntoActual.isEmpty() ? "No hay un conjunto seleccionado."
+            : conjuntoActual.stream().map(p -> String.format(Locale.ROOT,
+                "id=%d | %s | %s | color=%s | talla=%s | precio=%s %s | stock=%d",
+                p.id(), seguro(p.nombre()), seguro(p.categoria()), seguro(p.color()),
+                seguro(p.talla()), p.precio(), p.moneda(), p.stock()))
+                .reduce((a, b) -> a + "\\n" + b).orElse("No hay un conjunto seleccionado.");
 
         return """
             Eres ZaraStyle AI, el asistente conversacional de una tienda de moda.
@@ -156,6 +171,9 @@ public class AsistenteChatService {
             Presupuesto máximo: %s
 
             HISTORIAL RECIENTE:
+            %s
+
+            CONJUNTO QUE LA PERSONA TIENE SELECCIONADO EN ESTE MOMENTO:
             %s
 
             CATÁLOGO RECUPERADO (%d productos visibles de un catálogo de %d):
