@@ -139,7 +139,7 @@ public class AsistenteChatService {
                 "id=%d | %s | %s | color=%s | talla=%s | precio=%s %s | stock=%d",
                 p.id(), seguro(p.nombre()), seguro(p.categoria()), seguro(p.color()),
                 seguro(p.talla()), p.precio(), p.moneda(), p.stock()))
-                .reduce((a, b) -> a + "\\n" + b).orElse("No hay un conjunto seleccionado.");
+                .reduce((a, b) -> a + "\n" + b).orElse("No hay un conjunto seleccionado.");
 
         return """
             Eres ZaraStyle AI, el asistente conversacional de una tienda de moda.
@@ -185,6 +185,7 @@ public class AsistenteChatService {
             Responde directamente al mensaje actual.
             """.formatted(seccion, moneda, presupuesto,
                 historial.isBlank() ? "Sin mensajes anteriores." : historial,
+                fichasConjunto,
                 relevantes.size(), totalCatalogo,
                 fichas.isEmpty() ? "No se encontraron productos relacionados en el catálogo." : String.join("\n", fichas),
                 mensaje);
